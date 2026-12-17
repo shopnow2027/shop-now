@@ -1,2 +1,2 @@
-# shopping-dost-
-Shopping Dost Affiliate Website 
+# shop now 
+Shop now Affiliate Website 
