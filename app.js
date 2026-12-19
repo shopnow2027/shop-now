@@ -3,7 +3,8 @@ const starter = [
  {id:2,name:"Women’s Handbag",price:"कीमत स्टोर पर देखें",store:"Meesho",category:"Fashion",emoji:"👜",link:"https://www.meesho.com/"},
  {id:3,name:"Sports Shoes",price:"कीमत स्टोर पर देखें",store:"Myntra",category:"Shoes",emoji:"👟",link:"https://www.myntra.com/"},
  {id:4,name:"Wireless Earbuds",price:"कीमत स्टोर पर देखें",store:"Amazon",category:"Electronics",emoji:"🎧",link:"https://www.amazon.in/"},
- {id:5,name:"Home Decor",price:"कीमत स्टोर पर देखें",store:"AJIO",category:"Home",emoji:"🏠",link:"https://www.ajio.com/"}
+ {id:5,name:"Home Decor",price:"कीमत स्टोर पर देखें",store:"AJIO"},category:"Home",emoji:"🏠",link:"https://www.ajio.com/"},
+{id:6,name:"Lyrovo Travel Crossbody Crescent Bag",price:"₹479",store:"Amazon",category:"Fashion",emoji:"👜",link:"https://link.amazon/B0h1KO9HZ"}
 ];
 let products = [...starter, ...JSON.parse(localStorage.getItem("sd_products")||"[]")];
 let category = "सभी";
@@ -27,4 +28,4 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
 let deferredPrompt;const installBtn=document.getElementById("installBtn");
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;installBtn.hidden=false;});
 installBtn.addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installBtn.hidden=true;});
-render();
+render(
