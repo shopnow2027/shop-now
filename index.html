@@ -1,10 +1,9 @@
-
 <!doctype html>
 <html lang="hi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#10265c">
+  <meta name="theme-color" content="#242321">
   <meta name="description" content="Shopping Dost - Smart Shopping, One Place">
   <title>Shopping Dost | Smart Shopping</title>
   <link rel="manifest" href="manifest.webmanifest">
@@ -28,16 +27,30 @@
 
 <main>
 
-  <!-- HERO BANNER -->
+  <!-- WELCOME BANNER -->
   <section class="hero">
-    <p class="eyebrow">WELCOME TO SHOPPING DOST</p>
-    <h1>हर खरीदारी में <em>बचत!</em></h1>
-    <p>आपके पसंदीदा स्टोर्स की शानदार डील्स, अब एक ही जगह।</p>
+    <div class="hero-content">
+      <p class="eyebrow">WELCOME TO SHOPPING DOST</p>
+      <h1>Shop More.<br><em>Save More.</em></h1>
+      <p>आपकी पसंद के शानदार प्रोडक्ट और बेहतरीन डील्स, सब एक ही जगह।</p>
+      <a href="#products" class="primary hero-button">
+        Start Shopping →
+      </a>
+    </div>
+    <div class="hero-art">
+      <div class="shopping-circle">🛍️</div>
+      <span class="floating-bag">👜</span>
+      <span class="floating-gift">🎁</span>
+      <div class="hero-tag">BEST DEALS<br>BEST PRODUCTS</div>
+    </div>
+  </section>
 
+  <!-- SEARCH -->
+  <section class="search-area">
     <label class="search">
       <span>⌕</span>
       <input id="search" type="search"
-        placeholder="प्रोडक्ट खोजें...">
+        placeholder="आप क्या खरीदना चाहते हैं?">
     </label>
   </section>
 
@@ -45,36 +58,31 @@
   <section class="category-section">
     <div class="section-head">
       <div>
-        <p class="eyebrow">SHOP BY CATEGORY</p>
-        <h2>अपनी पसंद चुनें</h2>
+        <p class="eyebrow">EXPLORE COLLECTIONS</p>
+        <h2>Shop By Category</h2>
       </div>
     </div>
 
     <nav class="filters" aria-label="Categories">
-      <button class="chip active" data-category="सभी">
-        ✨ सभी
-      </button>
-      <button class="chip" data-category="Fashion">
-        👗 Fashion
-      </button>
-      <button class="chip" data-category="Shoes">
-        👟 Shoes
-      </button>
-      <button class="chip" data-category="Electronics">
-        🎧 Electronics
-      </button>
-      <button class="chip" data-category="Home">
-        🏠 Home
-      </button>
+      <button class="chip active" data-category="सभी">✨ All</button>
+      <button class="chip" data-category="Fashion">👗 Fashion</button>
+      <button class="chip" data-category="Shoes">👟 Shoes</button>
+      <button class="chip" data-category="Bags">👜 Bags</button>
+      <button class="chip" data-category="Jewellery">💎 Jewellery</button>
+      <button class="chip" data-category="Beauty">💄 Beauty</button>
+      <button class="chip" data-category="Electronics">🎧 Electronics</button>
+      <button class="chip" data-category="Home">🏠 Home</button>
+      <button class="chip" data-category="Kitchen">🍳 Kitchen</button>
     </nav>
   </section>
 
-  <!-- DEALS BANNER -->
+  <!-- SPECIAL DEALS -->
   <section class="deal-banner">
     <div>
-      <p class="eyebrow">SPECIAL OFFERS</p>
-      <h2>Trending Deals 🔥</h2>
-      <p>शानदार प्रोडक्ट और बेहतरीन ऑफर्स खोजें।</p>
+      <p class="eyebrow">EXCLUSIVE SHOPPING OFFERS</p>
+      <h2>Trending Deals ✨</h2>
+      <p>आपके लिए चुने गए शानदार प्रोडक्ट और ऑफर्स।</p>
+      <a href="#products" class="primary">Explore Deals →</a>
     </div>
     <span class="deal-icon">🎁</span>
   </section>
@@ -82,52 +90,49 @@
   <!-- PRODUCTS -->
   <section class="section-head">
     <div>
-      <p class="eyebrow">HANDPICKED FOR YOU</p>
-      <h2>लोकप्रिय प्रोडक्ट ⭐</h2>
+      <p class="eyebrow">OUR BEST COLLECTION</p>
+      <h2>Popular Products ⭐</h2>
+      <p>आपके लिए चुने गए पसंदीदा प्रोडक्ट।</p>
     </div>
     <span id="count" class="count"></span>
   </section>
 
-  <section id="products" class="products"
-    aria-live="polite">
+  <section id="products" class="products" aria-live="polite">
   </section>
 
-  <!-- TRUST SECTION -->
+  <!-- WHY SHOPPING DOST -->
   <section class="notice">
-    <b>Shopping Dost पर आपका स्वागत है ❤️</b>
+    <p class="eyebrow">WHY SHOPPING DOST?</p>
+    <h2>Smart Shopping, One Place ❤️</h2>
     <p>
-      अपने पसंदीदा प्रोडक्ट खोजें और संबंधित स्टोर पर खरीदारी करें।
-      कुछ लिंक Affiliate हो सकते हैं, जिनसे योग्य खरीद पर
-      हमें कमीशन मिल सकता है।
+      अलग-अलग स्टोर्स के पसंदीदा प्रोडक्ट एक ही जगह खोजें।
+      खरीदारी संबंधित स्टोर पर होगी। कुछ लिंक Affiliate हैं,
+      जिनसे योग्य खरीद पर हमें कमीशन मिल सकता है।
     </p>
   </section>
 
-  <!-- ADMIN PANEL - PRESERVED -->
+  <!-- ADMIN PANEL -->
   <details class="admin">
     <summary>मेरा प्रोडक्ट जोड़ने का पैनल</summary>
 
     <form id="addForm">
-      <input id="pName" required
-        placeholder="प्रोडक्ट का नाम">
-
-      <input id="pPrice"
-        placeholder="कीमत, जैसे ₹499">
-
-      <input id="pStore" required
-        placeholder="स्टोर, जैसे Meesho">
+      <input id="pName" required placeholder="प्रोडक्ट का नाम">
+      <input id="pPrice" placeholder="कीमत, जैसे ₹499">
+      <input id="pStore" required placeholder="स्टोर, जैसे Meesho">
 
       <select id="pCategory">
         <option>Fashion</option>
         <option>Shoes</option>
+        <option>Bags</option>
+        <option>Jewellery</option>
+        <option>Beauty</option>
         <option>Electronics</option>
         <option>Home</option>
+        <option>Kitchen</option>
       </select>
 
-      <input id="pImage" type="url"
-        placeholder="फोटो का HTTPS लिंक">
-
-      <input id="pLink" type="url" required
-        placeholder="Affiliate URL">
+      <input id="pImage" type="url" placeholder="फोटो का HTTPS लिंक">
+      <input id="pLink" type="url" required placeholder="Affiliate URL">
 
       <button class="primary" type="submit">
         प्रोडक्ट जोड़ें
@@ -135,7 +140,7 @@
     </form>
 
     <p class="small">
-      Affiliate लिंक के माध्यम से खरीदारी संबंधित स्टोर पर होगी।
+      Affiliate लिंक से खरीदारी संबंधित स्टोर पर होगी।
     </p>
   </details>
 
@@ -149,4 +154,3 @@
 <script src="app.js"></script>
 </body>
 </html>
-
