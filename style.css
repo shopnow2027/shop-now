@@ -458,7 +458,7 @@ footer a {
   .deal-icon {
     font-size: 42px;
   }
-
+  
   .products {
     padding: 5px 3% 25px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
