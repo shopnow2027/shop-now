@@ -1,64 +1,152 @@
+
 <!doctype html>
 <html lang="hi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#172554">
-  <meta name="description" content="Shopping Dost - कई शॉपिंग स्टोर के ऑफर और प्रोडक्ट एक जगह">
+  <meta name="theme-color" content="#10265c">
+  <meta name="description" content="Shopping Dost - Smart Shopping, One Place">
   <title>Shopping Dost | Smart Shopping</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <header class="top">
-    <a class="brand" href="#"><span class="brand-icon">🛍️</span><span>Shopping <b>Dost</b><small>Smart shopping, one place</small></span></a>
-    <button class="install" id="installBtn" hidden>ऐप इंस्टॉल करें</button>
-  </header>
 
-  <main>
-    <section class="hero">
-      <p class="eyebrow">WELCOME TO SHOPPING DOST</p>
-      <h1>अच्छी डील, <em>एक ही जगह!</em></h1>
-      <p>Meesho, Flipkart, Myntra, AJIO और अन्य स्टोर के चुने हुए प्रोडक्ट खोजें।</p>
-      <label class="search"><span>⌕</span><input id="search" type="search" placeholder="शर्ट, जूते, मोबाइल खोजें..."></label>
-    </section>
+<header class="top">
+  <a class="brand" href="#">
+    <span class="brand-icon">🛍️</span>
+    <span>Shopping <b>Dost</b>
+      <small>Smart Shopping, One Place</small>
+    </span>
+  </a>
+  <button class="install" id="installBtn" hidden>
+    ऐप इंस्टॉल करें
+  </button>
+</header>
 
-    <nav class="filters" aria-label="श्रेणियाँ">
-      <button class="chip active" data-category="सभी">सभी</button>
-      <button class="chip" data-category="Fashion">Fashion</button>
-      <button class="chip" data-category="Shoes">Shoes</button>
-      <button class="chip" data-category="Electronics">Electronics</button>
-      <button class="chip" data-category="Home">Home</button>
+<main>
+
+  <!-- HERO BANNER -->
+  <section class="hero">
+    <p class="eyebrow">WELCOME TO SHOPPING DOST</p>
+    <h1>हर खरीदारी में <em>बचत!</em></h1>
+    <p>आपके पसंदीदा स्टोर्स की शानदार डील्स, अब एक ही जगह।</p>
+
+    <label class="search">
+      <span>⌕</span>
+      <input id="search" type="search"
+        placeholder="प्रोडक्ट खोजें...">
+    </label>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="category-section">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">SHOP BY CATEGORY</p>
+        <h2>अपनी पसंद चुनें</h2>
+      </div>
+    </div>
+
+    <nav class="filters" aria-label="Categories">
+      <button class="chip active" data-category="सभी">
+        ✨ सभी
+      </button>
+      <button class="chip" data-category="Fashion">
+        👗 Fashion
+      </button>
+      <button class="chip" data-category="Shoes">
+        👟 Shoes
+      </button>
+      <button class="chip" data-category="Electronics">
+        🎧 Electronics
+      </button>
+      <button class="chip" data-category="Home">
+        🏠 Home
+      </button>
     </nav>
+  </section>
 
-    <section class="section-head">
-      <div><p class="eyebrow">HANDPICKED FOR YOU</p><h2>लोकप्रिय प्रोडक्ट</h2></div>
-      <span id="count" class="count"></span>
-    </section>
-    <section id="products" class="products" aria-live="polite"></section>
+  <!-- DEALS BANNER -->
+  <section class="deal-banner">
+    <div>
+      <p class="eyebrow">SPECIAL OFFERS</p>
+      <h2>Trending Deals 🔥</h2>
+      <p>शानदार प्रोडक्ट और बेहतरीन ऑफर्स खोजें।</p>
+    </div>
+    <span class="deal-icon">🎁</span>
+  </section>
 
-    <section class="notice">
-      <b>Shopping Dost पर खरीदारी कैसे होगी?</b>
-      <p>प्रोडक्ट चुनें और “स्टोर पर देखें” दबाएँ। खरीदारी संबंधित स्टोर पर पूरी होगी। कुछ लिंक Affiliate हो सकते हैं, जिनसे योग्य खरीद पर हमें कमीशन मिल सकता है—आपकी कीमत पर अतिरिक्त शुल्क नहीं लगता।</p>
-    </section>
+  <!-- PRODUCTS -->
+  <section class="section-head">
+    <div>
+      <p class="eyebrow">HANDPICKED FOR YOU</p>
+      <h2>लोकप्रिय प्रोडक्ट ⭐</h2>
+    </div>
+    <span id="count" class="count"></span>
+  </section>
 
-    <details class="admin">
-      <summary>मेरा प्रोडक्ट जोड़ने का पैनल (केवल इस डिवाइस पर)</summary>
-      <form id="addForm">
-        <input id="pName" required placeholder="प्रोडक्ट का नाम">
-        <input id="pPrice" placeholder="कीमत, जैसे ₹499">
-        <input id="pStore" required placeholder="स्टोर, जैसे Meesho">
-        <select id="pCategory"><option>Fashion</option><option>Shoes</option><option>Electronics</option><option>Home</option></select>
-        <input id="pImage" type="url" placeholder="फोटो का https लिंक (वैकल्पिक)">
-        <input id="pLink" type="url" required placeholder="आपका Affiliate URL">
-        <button class="primary" type="submit">प्रोडक्ट जोड़ें</button>
-      </form>
-      <p class="small">नोट: यह शुरुआती डेमो है। यहाँ जो प्रोडक्ट जोड़ेंगे वे इसी ब्राउज़र/डिवाइस में सेव होंगे, सभी ग्राहकों को नहीं दिखेंगे। सार्वजनिक प्रोडक्ट मैनेजमेंट के लिए बाद में डेटाबेस/एडमिन सिस्टम जोड़ेंगे।</p>
-    </details>
-  </main>
+  <section id="products" class="products"
+    aria-live="polite">
+  </section>
 
-  <footer>© <span id="year"></span> Shopping Dost · <a href="privacy.html">Privacy</a></footer>
-  <script src="app.js"></script>
+  <!-- TRUST SECTION -->
+  <section class="notice">
+    <b>Shopping Dost पर आपका स्वागत है ❤️</b>
+    <p>
+      अपने पसंदीदा प्रोडक्ट खोजें और संबंधित स्टोर पर खरीदारी करें।
+      कुछ लिंक Affiliate हो सकते हैं, जिनसे योग्य खरीद पर
+      हमें कमीशन मिल सकता है।
+    </p>
+  </section>
+
+  <!-- ADMIN PANEL - PRESERVED -->
+  <details class="admin">
+    <summary>मेरा प्रोडक्ट जोड़ने का पैनल</summary>
+
+    <form id="addForm">
+      <input id="pName" required
+        placeholder="प्रोडक्ट का नाम">
+
+      <input id="pPrice"
+        placeholder="कीमत, जैसे ₹499">
+
+      <input id="pStore" required
+        placeholder="स्टोर, जैसे Meesho">
+
+      <select id="pCategory">
+        <option>Fashion</option>
+        <option>Shoes</option>
+        <option>Electronics</option>
+        <option>Home</option>
+      </select>
+
+      <input id="pImage" type="url"
+        placeholder="फोटो का HTTPS लिंक">
+
+      <input id="pLink" type="url" required
+        placeholder="Affiliate URL">
+
+      <button class="primary" type="submit">
+        प्रोडक्ट जोड़ें
+      </button>
+    </form>
+
+    <p class="small">
+      Affiliate लिंक के माध्यम से खरीदारी संबंधित स्टोर पर होगी।
+    </p>
+  </details>
+
+</main>
+
+<footer>
+  © <span id="year"></span> Shopping Dost ·
+  <a href="privacy.html">Privacy</a>
+</footer>
+
+<script src="app.js"></script>
 </body>
 </html>
+
