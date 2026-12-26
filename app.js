@@ -1,5 +1,5 @@
 const SUPABASE_URL = "https://ljogrriqoxvxmvcaffza.supabase.co";
-const SUPABASE_KEY = "sb_publishable_AFeVIaZOK_Gb3UwGz6k1DQ_22HgisY-"`,
+const SUPABASE_KEY = "sb_publishable_HjuY-XBGsmKQrI1MaqeqLg_N9Nu6gzD"`,
 
 let products = [];
 let category = "सभी";
