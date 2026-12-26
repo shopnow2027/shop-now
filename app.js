@@ -140,3 +140,51 @@ if (installBtn) {
 }
 
 loadProducts();
+const addForm = document.getElementById("addForm");
+
+addForm.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const button = addForm.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = "प्रोडक्ट जुड़ रहा है...";
+
+  const newProduct = {
+    name: document.getElementById("pName").value.trim(),
+    price: document.getElementById("pPrice").value.trim(),
+    store: document.getElementById("pStore").value.trim(),
+    category: document.getElementById("pCategory").value,
+    image: document.getElementById("pImage").value.trim() || null,
+    link: document.getElementById("pLink").value.trim()
+  };
+
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/products`,
+      {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify(newProduct)
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    alert("प्रोडक्ट सफलतापूर्वक जुड़ गया!");
+    addForm.reset();
+    await loadProducts();
+
+  } catch (error) {
+    alert("प्रोडक्ट नहीं जुड़ा: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "प्रोडक्ट जोड़ें";
+  }
+});
