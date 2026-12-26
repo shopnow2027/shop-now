@@ -8,13 +8,16 @@ const grid = document.getElementById("products");
 
 function safe(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   }[c]));
 }
 
 async function loadProducts() {
-  grid.innerHTML = "प्रोडक्ट लोड हो रहे हैं...";
+  grid.textContent = "प्रोडक्ट लोड हो रहे हैं...";
 
   try {
     const response = await fetch(
@@ -28,23 +31,29 @@ async function loadProducts() {
     );
 
     if (!response.ok) {
-      throw new Error("डेटाबेस से प्रोडक्ट नहीं मिले");
+      const errorText = await response.text();
+      throw new Error(
+        `Supabase Error ${response.status}: ${errorText}`
+      );
     }
 
     products = await response.json();
     render();
+
   } catch (error) {
-    grid.innerHTML = "प्रोडक्ट लोड नहीं हुए। Supabase URL, Key और Permissions जाँचें।";
-    console.error(error);
+    grid.textContent = "डेटाबेस की गलती: " + error.message;
+    console.error("Supabase Error:", error);
   }
 }
 
 function render() {
-  const q = document.getElementById("search").value.toLowerCase();
+  const searchBox = document.getElementById("search");
+  const q = searchBox.value.toLowerCase();
 
   const shown = products.filter(p =>
     (category === "सभी" || p.category === category) &&
-    (`${p.name} ${p.store} ${p.category}`).toLowerCase().includes(q)
+    (`${p.name} ${p.store} ${p.category}`)
+      .toLowerCase().includes(q)
   );
 
   document.getElementById("count").textContent =
@@ -58,23 +67,37 @@ function render() {
             ? `<img src="${safe(p.image)}" alt="${safe(p.name)}">`
             : "🛍️"}
         </div>
+
         <div class="card-body">
-          <span class="store">${safe(p.store)} · ${safe(p.category)}</span>
+          <span class="store">
+            ${safe(p.store)} · ${safe(p.category)}
+          </span>
+
           <h3>${safe(p.name)}</h3>
-          <div class="price">${safe(p.price || "स्टोर पर कीमत देखें")}</div>
-          <a href="${safe(p.link)}" target="_blank"
-             rel="noopener sponsored">स्टोर पर देखें ↗</a>
+
+          <div class="price">
+            ${safe(p.price || "स्टोर पर कीमत देखें")}
+          </div>
+
+          <a href="${safe(p.link)}"
+             target="_blank"
+             rel="noopener sponsored">
+             स्टोर पर देखें ↗
+          </a>
         </div>
       </article>
     `).join("")
     : '<div class="empty">कोई प्रोडक्ट नहीं मिला।</div>';
 }
 
-document.getElementById("search").addEventListener("input", render);
+document.getElementById("search")
+  .addEventListener("input", render);
 
 document.querySelectorAll(".chip").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelector(".chip.active")?.classList.remove("active");
+    document.querySelector(".chip.active")
+      ?.classList.remove("active");
+
     button.classList.add("active");
     category = button.dataset.category;
     render();
@@ -86,7 +109,9 @@ document.getElementById("year").textContent =
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker
+      .register("./sw.js")
+      .catch(error => console.error(error));
   });
 }
 
@@ -96,15 +121,22 @@ const installBtn = document.getElementById("installBtn");
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
   deferredPrompt = e;
-  installBtn.hidden = false;
+
+  if (installBtn) {
+    installBtn.hidden = false;
+  }
 });
 
-installBtn.addEventListener("click", async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  installBtn.hidden = true;
-});
+if (installBtn) {
+  installBtn.addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+
+    deferredPrompt = null;
+    installBtn.hidden = true;
+  });
+}
 
 loadProducts();
