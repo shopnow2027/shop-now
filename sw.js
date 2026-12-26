@@ -1,6 +1,14 @@
+const CACHE = "shopping-dost-v3";
 
-const CACHE = "shopping-dost-v2";
-const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./icon.svg"];
+const FILES = [
+  "./",
+  "./index.html",
+  "./style.css",
+  "./app.js",
+  "./manifest.webmanifest",
+  "./icon.svg",
+  "./privacy.html"
+];
 
 self.addEventListener("install", e => {
   e.waitUntil(
@@ -21,7 +29,21 @@ self.addEventListener("activate", e => {
 });
 
 self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET") return;
+
   e.respondWith(
-    fetch(e.request).catch(() => caches.match(e.request))
+    fetch(e.request)
+      .then(response => {
+        if (
+          response.ok &&
+          new URL(e.request.url).origin === self.location.origin
+        ) {
+          const copy = response.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(e.request))
   );
 });
+
