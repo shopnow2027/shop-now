@@ -18,7 +18,7 @@ async function loadProducts() {
 
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/products?select=*',
+      `${SUPABASE_URL}/rest/v1/products?select=*`,
       {
         headers: {
           apikey: SUPABASE_KEY,
