@@ -2,10 +2,14 @@
 <html lang="hi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#242321">
-  <meta name="description" content="Shopping Dost - Smart Shopping, One Place">
+
+  <meta name="description"
+    content="Shopping Dost - Smart Shopping, One Place">
+
   <title>Shopping Dost | Smart Shopping</title>
+
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -13,144 +17,293 @@
 
 <body>
 
-<header class="top">
-  <a class="brand" href="#">
-    <span class="brand-icon">🛍️</span>
-    <span>Shopping <b>Dost</b>
-      <small>Smart Shopping, One Place</small>
-    </span>
-  </a>
-  <button class="install" id="installBtn" hidden>
-    ऐप इंस्टॉल करें
-  </button>
-</header>
+  <!-- HEADER -->
+  <header class="top">
+    <a class="brand" href="#">
+      <span class="brand-icon">🛍️</span>
+      <span>
+        Shopping <b>Dost</b>
+        <small>Smart Shopping, One Place</small>
+      </span>
+    </a>
 
-<main>
+    <button class="install" id="installBtn" hidden>
+      ऐप इंस्टॉल करें
+    </button>
+  </header>
 
-  <!-- WELCOME BANNER -->
-  <section class="hero">
-    <div class="hero-content">
-      <p class="eyebrow">WELCOME TO SHOPPING DOST</p>
-      <h1>Shop More.<br><em>Save More.</em></h1>
-      <p>आपकी पसंद के शानदार प्रोडक्ट और बेहतरीन डील्स, सब एक ही जगह।</p>
-      <a href="#products" class="primary hero-button">
-        Start Shopping →
-      </a>
-    </div>
-    <div class="hero-art">
-      <div class="shopping-circle">🛍️</div>
-      <span class="floating-bag">👜</span>
-      <span class="floating-gift">🎁</span>
-      <div class="hero-tag">BEST DEALS<br>BEST PRODUCTS</div>
-    </div>
-  </section>
+  <main>
 
-  <!-- SEARCH -->
-  <section class="search-area">
-    <label class="search">
-      <span>⌕</span>
-      <input id="search" type="search"
-        placeholder="आप क्या खरीदना चाहते हैं?">
-    </label>
-  </section>
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">WELCOME TO SHOPPING DOST</p>
 
-  <!-- CATEGORIES -->
-  <section class="category-section">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">EXPLORE COLLECTIONS</p>
-        <h2>Shop By Category</h2>
+        <h1>
+          Shop More.<br>
+          <em>Save More.</em>
+        </h1>
+
+        <p>
+          आपकी पसंद के शानदार प्रोडक्ट और बेहतरीन
+          डील्स, सब एक ही जगह।
+        </p>
+
+        <a href="#products" class="primary hero-button">
+          Start Shopping →
+        </a>
       </div>
-    </div>
 
-    <nav class="filters" aria-label="Categories">
-      <button class="chip active" data-category="सभी">✨ All</button>
-      <button class="chip" data-category="Fashion">👗 Fashion</button>
-      <button class="chip" data-category="Shoes">👟 Shoes</button>
-      <button class="chip" data-category="Bags">👜 Bags</button>
-      <button class="chip" data-category="Jewellery">💎 Jewellery</button>
-      <button class="chip" data-category="Beauty">💄 Beauty</button>
-      <button class="chip" data-category="Electronics">🎧 Electronics</button>
-      <button class="chip" data-category="Home">🏠 Home</button>
-      <button class="chip" data-category="Kitchen">🍳 Kitchen</button>
-    </nav>
-  </section>
+      <div class="hero-art">
+        <div class="shopping-circle">🛍️</div>
+        <span class="floating-bag">👜</span>
+        <span class="floating-gift">🎁</span>
 
-  <!-- SPECIAL DEALS -->
-  <section class="deal-banner">
-    <div>
-      <p class="eyebrow">EXCLUSIVE SHOPPING OFFERS</p>
-      <h2>Trending Deals ✨</h2>
-      <p>आपके लिए चुने गए शानदार प्रोडक्ट और ऑफर्स।</p>
-      <a href="#products" class="primary">Explore Deals →</a>
-    </div>
-    <span class="deal-icon">🎁</span>
-  </section>
+        <div class="hero-tag">
+          BEST DEALS<br>
+          BEST PRODUCTS
+        </div>
+      </div>
+    </section>
 
-  <!-- PRODUCTS -->
-  <section class="section-head">
-    <div>
-      <p class="eyebrow">OUR BEST COLLECTION</p>
-      <h2>Popular Products ⭐</h2>
-      <p>आपके लिए चुने गए पसंदीदा प्रोडक्ट।</p>
-    </div>
-    <span id="count" class="count"></span>
-  </section>
+    <!-- SEARCH SECTION -->
+    <section class="search-area">
+      <label class="search">
+        <span>⌕</span>
 
-  <section id="products" class="products" aria-live="polite">
-  </section>
+        <input
+          id="search"
+          type="search"
+          placeholder="आप क्या खरीदना चाहते हैं?"
+        >
+      </label>
+    </section>
 
-  <!-- WHY SHOPPING DOST -->
-  <section class="notice">
-    <p class="eyebrow">WHY SHOPPING DOST?</p>
-    <h2>Smart Shopping, One Place ❤️</h2>
-    <p>
-      अलग-अलग स्टोर्स के पसंदीदा प्रोडक्ट एक ही जगह खोजें।
-      खरीदारी संबंधित स्टोर पर होगी। कुछ लिंक Affiliate हैं,
-      जिनसे योग्य खरीद पर हमें कमीशन मिल सकता है।
-    </p>
-  </section>
+    <!-- CATEGORY SECTION -->
+    <section class="category-section">
 
-  <!-- ADMIN PANEL -->
-  <details class="admin">
-    <summary>मेरा प्रोडक्ट जोड़ने का पैनल</summary>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">EXPLORE COLLECTIONS</p>
+          <h2>Shop By Category</h2>
+        </div>
+      </div>
 
-    <form id="addForm">
-      <input id="pName" required placeholder="प्रोडक्ट का नाम">
-      <input id="pPrice" placeholder="कीमत, जैसे ₹499">
-      <input id="pStore" required placeholder="स्टोर, जैसे Meesho">
+      <nav class="filters" aria-label="Categories">
 
-      <select id="pCategory">
-        <option>Fashion</option>
-        <option>Shoes</option>
-        <option>Bags</option>
-        <option>Jewellery</option>
-        <option>Beauty</option>
-        <option>Electronics</option>
-        <option>Home</option>
-        <option>Kitchen</option>
-      </select>
+        <button class="chip active" data-category="सभी">
+          ✨ All
+        </button>
 
-      <input id="pImage" type="url" placeholder="फोटो का HTTPS लिंक">
-      <input id="pLink" type="url" required placeholder="Affiliate URL">
+        <button class="chip" data-category="Fashion">
+          👗 Fashion
+        </button>
 
-      <button class="primary" type="submit">
-        प्रोडक्ट जोड़ें
+        <button class="chip" data-category="Shoes">
+          👟 Shoes
+        </button>
+
+        <button class="chip" data-category="Bags">
+          👜 Bags
+        </button>
+
+        <button class="chip" data-category="Jewellery">
+          💎 Jewellery
+        </button>
+
+        <button class="chip" data-category="Beauty">
+          💄 Beauty
+        </button>
+
+        <button class="chip" data-category="Electronics">
+          🎧 Electronics
+        </button>
+
+        <button class="chip" data-category="Home">
+          🏠 Home
+        </button>
+
+        <button class="chip" data-category="Kitchen">
+          🍳 Kitchen
+        </button>
+
+      </nav>
+    </section>
+
+    <!-- TRENDING DEALS -->
+    <section class="deal-banner">
+      <div>
+        <p class="eyebrow">EXCLUSIVE SHOPPING OFFERS</p>
+
+        <h2>Trending Deals ✨</h2>
+
+        <p>
+          आपके लिए चुने गए शानदार प्रोडक्ट और ऑफर्स।
+        </p>
+
+        <a href="#products" class="primary">
+          Explore Deals →
+        </a>
+      </div>
+
+      <span class="deal-icon">🎁</span>
+    </section>
+
+    <!-- PRODUCTS SECTION -->
+    <section class="section-head">
+      <div>
+        <p class="eyebrow">OUR BEST COLLECTION</p>
+
+        <h2>Popular Products ⭐</h2>
+
+        <p>
+          आपके लिए चुने गए पसंदीदा प्रोडक्ट।
+        </p>
+      </div>
+
+      <span id="count" class="count"></span>
+    </section>
+
+    <section
+      id="products"
+      class="products"
+      aria-live="polite"
+    >
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section class="notice">
+      <p class="eyebrow">WHY SHOPPING DOST?</p>
+
+      <h2>Smart Shopping, One Place ❤️</h2>
+
+      <p>
+        अलग-अलग स्टोर्स के पसंदीदा प्रोडक्ट एक ही जगह खोजें।
+        खरीदारी संबंधित स्टोर पर होगी। कुछ लिंक Affiliate हैं,
+        जिनसे योग्य खरीद पर हमें कमीशन मिल सकता है।
+      </p>
+    </section>
+
+    <!-- ADMIN LOGIN PANEL -->
+    <details class="admin">
+
+      <summary>
+        🔐 Admin Login / प्रोडक्ट जोड़ें
+      </summary>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm">
+
+        <input
+          id="loginEmail"
+          type="email"
+          required
+          placeholder="Admin Email"
+          autocomplete="username"
+        >
+
+        <input
+          id="loginPassword"
+          type="password"
+          required
+          placeholder="Password"
+          autocomplete="current-password"
+        >
+
+        <button class="primary" type="submit">
+          Login
+        </button>
+
+      </form>
+
+      <p id="loginMessage" class="small"></p>
+
+      <!-- LOGOUT BUTTON -->
+      <button
+        id="logoutBtn"
+        type="button"
+        hidden
+      >
+        Logout
       </button>
-    </form>
 
-    <p class="small">
-      Affiliate लिंक से खरीदारी संबंधित स्टोर पर होगी।
-    </p>
-  </details>
+      <!-- ADMIN PRODUCT PANEL -->
+      <div id="adminPanel" hidden>
 
-</main>
+        <h3>नया प्रोडक्ट जोड़ें</h3>
 
-<footer>
-  © <span id="year"></span> Shopping Dost ·
-  <a href="privacy.html">Privacy</a>
-</footer>
+        <form id="addForm">
 
-<script src="app.js"></script>
+          <input
+            id="pName"
+            type="text"
+            required
+            placeholder="प्रोडक्ट का नाम"
+          >
+
+          <input
+            id="pPrice"
+            type="text"
+            placeholder="कीमत, जैसे ₹499"
+          >
+
+          <input
+            id="pStore"
+            type="text"
+            required
+            placeholder="स्टोर, जैसे Meesho"
+          >
+
+          <select id="pCategory" required>
+
+            <option value="Fashion">Fashion</option>
+            <option value="Shoes">Shoes</option>
+            <option value="Bags">Bags</option>
+            <option value="Jewellery">Jewellery</option>
+            <option value="Beauty">Beauty</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Home">Home</option>
+            <option value="Kitchen">Kitchen</option>
+
+          </select>
+
+          <input
+            id="pImage"
+            type="url"
+            placeholder="फोटो का HTTPS लिंक"
+          >
+
+          <input
+            id="pLink"
+            type="url"
+            required
+            placeholder="Affiliate URL"
+          >
+
+          <button class="primary" type="submit">
+            प्रोडक्ट जोड़ें
+          </button>
+
+        </form>
+
+        <p class="small">
+          Affiliate लिंक से खरीदारी संबंधित स्टोर पर होगी।
+        </p>
+
+      </div>
+
+    </details>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    © <span id="year"></span> Shopping Dost ·
+    <a href="privacy.html">Privacy</a>
+  </footer>
+
+  <!-- JAVASCRIPT -->
+  <script src="app.js"></script>
+
 </body>
 </html>
