@@ -1,380 +1,386 @@
-const SUPABASE_URL = "https://ljogrriqoxvxmvcaffza.supabase.co";
-const SUPABASE_KEY = "sb_publishable_HjuY-XBGsmKQrI1MaqeqLg_N9Nu6gzD"`,
+// =====================================
+// SHOPPING DOST - SUPABASE CONNECTION
+// =====================================
 
+const SUPABASE_URL = "https://ljogrriqoxvxmvcaffza.supabase.co";
+
+
+const SUPABASE_KEY = "sb_publishable_HjuY-XBGsmKQrI1MaqeqLg_N9Nu6gzD";
 let products = [];
 let category = "सभी";
+let installPrompt = null;
 
 const grid = document.getElementById("products");
+const searchInput = document.getElementById("search");
+const count = document.getElementById("count");
 
-function safe(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({
+const loginForm = document.getElementById("loginForm");
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
+const loginMessage = document.getElementById("loginMessage");
+const logoutBtn = document.getElementById("logoutBtn");
+const adminPanel = document.getElementById("adminPanel");
+const addForm = document.getElementById("addForm");
+
+const chips = document.querySelectorAll(".chip");
+
+// =====================================
+// SAFE TEXT
+// =====================================
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-  }[c]));
+  }[char]));
 }
 
-async function loadProducts() {
-  grid.textContent = "प्रोडक्ट लोड हो रहे हैं...";
+// =====================================
+// ADMIN LOGIN DISPLAY
+// =====================================
+
+function showAdmin(isLoggedIn) {
+  loginForm.hidden = isLoggedIn;
+  adminPanel.hidden = !isLoggedIn;
+  logoutBtn.hidden = !isLoggedIn;
+
+  if (isLoggedIn) {
+    document.querySelector(".admin").open = true;
+    loginMessage.textContent = "आप लॉगिन हो गए हैं।";
+  }
+}
+
+// =====================================
+// SUPABASE AUTH REFRESH
+// =====================================
+
+async function refreshSession() {
+  const refreshToken = sessionStorage.getItem("refresh_token");
+
+  if (!refreshToken) return false;
 
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/Products?select=*`,
+      `${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`,
+      {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          refresh_token: refreshToken
+        })
+      }
+    );
+
+    if (!response.ok) {
+      sessionStorage.removeItem("access_token");
+      sessionStorage.removeItem("refresh_token");
+      return false;
+    }
+
+    const data = await response.json();
+
+    sessionStorage.setItem("access_token", data.access_token);
+    sessionStorage.setItem("refresh_token", data.refresh_token);
+
+    return true;
+
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+}
+
+// =====================================
+// ADMIN LOGIN
+// =====================================
+
+loginForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  loginMessage.textContent = "लॉगिन हो रहा है...";
+
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/auth/v1/token?grant_type=password`,
+      {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email: loginEmail.value.trim(),
+          password: loginPassword.value
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.msg || data.message || data.error_description || "ईमेल या पासवर्ड सही नहीं है।");
+    }
+
+    sessionStorage.setItem("access_token", data.access_token);
+    sessionStorage.setItem("refresh_token", data.refresh_token);
+
+    loginPassword.value = "";
+    showAdmin(true);
+
+  } catch (error) {
+    loginMessage.textContent = "लॉगिन नहीं हुआ: " + error.message;
+  }
+});
+
+// =====================================
+// ADMIN LOGOUT
+// =====================================
+
+logoutBtn.addEventListener("click", function() {
+  sessionStorage.removeItem("access_token");
+  sessionStorage.removeItem("refresh_token");
+
+  addForm.reset();
+  showAdmin(false);
+
+  loginMessage.textContent = "आप लॉगआउट हो गए हैं।";
+});
+
+// =====================================
+// LOAD PRODUCTS FROM SUPABASE
+// =====================================
+
+async function loadProducts() {
+  grid.innerHTML = "<p>प्रोडक्ट लोड हो रहे हैं...</p>";
+
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/Products?select=*&order=created_at.desc`,
       {
         headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`
+          "apikey": SUPABASE_KEY
         }
       }
     );
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Supabase Error ${response.status}: ${errorText}`
-      );
+      throw new Error("प्रोडक्ट लोड नहीं हो पाए।");
     }
 
     products = await response.json();
-    render();
+    renderProducts();
 
   } catch (error) {
-    grid.textContent = "डेटाबेस की गलती: " + error.message;
-    console.error("Supabase Error:", error);
+    grid.innerHTML = "<p>प्रोडक्ट लोड करने में समस्या हुई। कृपया बाद में कोशिश करें।</p>";
+    console.error(error);
   }
 }
 
-function render() {
-  const searchBox = document.getElementById("search");
-  const q = searchBox.value.toLowerCase();
+// =====================================
+// SHOW PRODUCTS
+// =====================================
 
-  const shown = products.filter(p =>
-    (category === "सभी" || p.category === category) &&
-    (`${p.name} ${p.store} ${p.category}`)
-      .toLowerCase().includes(q)
-  );
+function renderProducts() {
+  const searchText = searchInput.value.trim().toLowerCase();
 
-  document.getElementById("count").textContent =
-    `${shown.length} प्रोडक्ट`;
+  const filtered = products.filter(product => {
+    const matchesCategory =
+      category === "सभी" || product.category === category;
 
-  grid.innerHTML = shown.length
-    ? shown.map(p => `
-      <article class="card">
-        <div class="photo">
-          ${p.image
-            ? `<img src="${safe(p.image)}" alt="${safe(p.name)}">`
-            : "🛍️"}
+    const matchesSearch =
+      String(product.name || "").toLowerCase().includes(searchText) ||
+      String(product.store || "").toLowerCase().includes(searchText);
+
+    return matchesCategory && matchesSearch;
+  });
+
+  count.textContent = `${filtered.length} Products`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = "<p>इस कैटेगरी में अभी कोई प्रोडक्ट नहीं है।</p>";
+    return;
+  }
+
+  grid.innerHTML = filtered.map(product => {
+    const image = product.image
+      ? `<img src="${safe(product.image)}" alt="${safe(product.name)}" loading="lazy">`
+      : `<div class="product-placeholder">🛍️</div>`;
+
+    return `
+      <article class="product-card">
+
+        <div class="product-image">
+          ${image}
         </div>
 
-        <div class="card-body">
-          <span class="store">
-            ${safe(p.store)} · ${safe(p.category)}
-          </span>
+        <div class="product-info">
+          <p class="product-store">${safe(product.store)}</p>
 
-          <h3>${safe(p.name)}</h3>
+          <h3>${safe(product.name)}</h3>
 
-          <div class="price">
-            ${safe(p.price || "स्टोर पर कीमत देखें")}
-          </div>
+          <p class="product-price">${safe(product.price || "")}</p>
 
-          <a href="${safe(p.link)}"
-             target="_blank"
-             rel="noopener sponsored">
-             स्टोर पर देखें ↗
+          <a
+            class="primary buy-button"
+            href="${safe(product.link)}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Buy Now →
           </a>
         </div>
+
       </article>
-    `).join("")
-    : '<div class="empty">कोई प्रोडक्ट नहीं मिला।</div>';
+    `;
+  }).join("");
 }
 
-document.getElementById("search")
-  .addEventListener("input", render);
+// =====================================
+// CATEGORY FILTER
+// =====================================
 
-document.querySelectorAll(".chip").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelector(".chip.active")
-      ?.classList.remove("active");
+chips.forEach(button => {
+  button.addEventListener("click", function() {
+    chips.forEach(chip => chip.classList.remove("active"));
 
-    button.classList.add("active");
-    category = button.dataset.category;
-    render();
+    this.classList.add("active");
+    category = this.dataset.category;
+
+    renderProducts();
   });
 });
 
-document.getElementById("year").textContent =
-  new Date().getFullYear();
+// =====================================
+// SEARCH
+// =====================================
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("./sw.js")
-      .catch(error => console.error(error));
-  });
-}
+searchInput.addEventListener("input", renderProducts);
 
-let deferredPrompt;
-const installBtn = document.getElementById("installBtn");
+// =====================================
+// ADD NEW PRODUCT
+// =====================================
 
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault();
-  deferredPrompt = e;
+addForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
 
-  if (installBtn) {
-    installBtn.hidden = false;
+  let accessToken = sessionStorage.getItem("access_token");
+
+  if (!accessToken) {
+    loginMessage.textContent = "पहले Admin Login करें।";
+    return;
   }
-});
-
-if (installBtn) {
-  installBtn.addEventListener("click", async () => {
-    if (!deferredPrompt) return;
-
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-
-    deferredPrompt = null;
-    installBtn.hidden = true;
-  });
-}
-
-loadProducts();
-const addForm = document.getElementById("addForm");
-
-addForm.addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  const button = addForm.querySelector('button[type="submit"]');
-  button.disabled = true;
-  button.textContent = "प्रोडक्ट जुड़ रहा है...";
 
   const newProduct = {
     name: document.getElementById("pName").value.trim(),
     price: document.getElementById("pPrice").value.trim(),
     store: document.getElementById("pStore").value.trim(),
     category: document.getElementById("pCategory").value,
-    image: document.getElementById("pImage").value.trim() || null,
+    image: document.getElementById("pImage").value.trim(),
     link: document.getElementById("pLink").value.trim()
   };
 
   try {
-    const response = await fetch(
+    let response = await fetch(
       `${SUPABASE_URL}/rest/v1/Products`,
       {
         method: "POST",
         headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${accessToken}`,
           "Content-Type": "application/json",
-          Prefer: "return=representation"
+          "Prefer": "return=representation"
         },
         body: JSON.stringify(newProduct)
       }
     );
 
-    if (!response.ok) {
-      throw new Error(await response.text());
+    if (response.status === 401) {
+      const refreshed = await refreshSession();
+
+      if (refreshed) {
+        accessToken = sessionStorage.getItem("access_token");
+
+        response = await fetch(
+          `${SUPABASE_URL}/rest/v1/Products`,
+          {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": `Bearer ${accessToken}`,
+              "Content-Type": "application/json",
+              "Prefer": "return=representation"
+            },
+            body: JSON.stringify(newProduct)
+          }
+        );
+      }
     }
 
-    alert("प्रोडक्ट सफलतापूर्वक जुड़ गया!");
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || "प्रोडक्ट सेव नहीं हुआ।");
+    }
+
+    alert("प्रोडक्ट सफलतापूर्वक जोड़ दिया गया!");
+
     addForm.reset();
     await loadProducts();
 
   } catch (error) {
-    alert("प्रोडक्ट नहीं जुड़ा: " + error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "प्रोडक्ट जोड़ें";
+    alert("समस्या: " + error.message);
   }
 });
-const SUPABASE_URL = "https://ljogrriqoxvxmvcaffza.supabase.co";
-const SUPABASE_KEY = "sb_publishable_HjuY-XBGsmKQrI1MaqeqLg_N9Nu6gzD"`,
 
-let products = [];
-let category = "सभी";
+// =====================================
+// INSTALL BUTTON
+// =====================================
 
-const grid = document.getElementById("products");
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
 
-function safe(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-}
+  document.getElementById("installBtn").hidden = false;
+});
 
-async function loadProducts() {
-  grid.textContent = "प्रोडक्ट लोड हो रहे हैं...";
+document.getElementById("installBtn").addEventListener("click", async () => {
+  if (!installPrompt) return;
 
-  try {
-    const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/Products?select=*`,
-      {
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`
-        }
-      }
-    );
+  installPrompt.prompt();
+  await installPrompt.userChoice;
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Supabase Error ${response.status}: ${errorText}`
-      );
-    }
+  installPrompt = null;
+  document.getElementById("installBtn").hidden = true;
+});
 
-    products = await response.json();
-    render();
+// =====================================
+// SERVICE WORKER
+// =====================================
 
-  } catch (error) {
-    grid.textContent = "डेटाबेस की गलती: " + error.message;
-    console.error("Supabase Error:", error);
-  }
-}
-
-function render() {
-  const searchBox = document.getElementById("search");
-  const q = searchBox.value.toLowerCase();
-
-  const shown = products.filter(p =>
-    (category === "सभी" || p.category === category) &&
-    (`${p.name} ${p.store} ${p.category}`)
-      .toLowerCase().includes(q)
-  );
-
-  document.getElementById("count").textContent =
-    `${shown.length} प्रोडक्ट`;
-
-  grid.innerHTML = shown.length
-    ? shown.map(p => `
-      <article class="card">
-        <div class="photo">
-          ${p.image
-            ? `<img src="${safe(p.image)}" alt="${safe(p.name)}">`
-            : "🛍️"}
-        </div>
-
-        <div class="card-body">
-          <span class="store">
-            ${safe(p.store)} · ${safe(p.category)}
-          </span>
-
-          <h3>${safe(p.name)}</h3>
-
-          <div class="price">
-            ${safe(p.price || "स्टोर पर कीमत देखें")}
-          </div>
-
-          <a href="${safe(p.link)}"
-             target="_blank"
-             rel="noopener sponsored">
-             स्टोर पर देखें ↗
-          </a>
-        </div>
-      </article>
-    `).join("")
-    : '<div class="empty">कोई प्रोडक्ट नहीं मिला।</div>';
-}
-
-document.getElementById("search")
-  .addEventListener("input", render);
-
-document.querySelectorAll(".chip").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelector(".chip.active")
-      ?.classList.remove("active");
-
-    button.classList.add("active");
-    category = button.dataset.category;
-    render();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
   });
-});
+}
+
+// =====================================
+// START WEBSITE
+// =====================================
 
 document.getElementById("year").textContent =
   new Date().getFullYear();
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("./sw.js")
-      .catch(error => console.error(error));
-  });
-}
+showAdmin(false);
 
-let deferredPrompt;
-const installBtn = document.getElementById("installBtn");
-
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault();
-  deferredPrompt = e;
-
-  if (installBtn) {
-    installBtn.hidden = false;
+refreshSession().then(isLoggedIn => {
+  if (isLoggedIn) {
+    showAdmin(true);
   }
 });
-
-if (installBtn) {
-  installBtn.addEventListener("click", async () => {
-    if (!deferredPrompt) return;
-
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-
-    deferredPrompt = null;
-    installBtn.hidden = true;
-  });
-}
 
 loadProducts();
-const addForm = document.getElementById("addForm");
-
-addForm.addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  const button = addForm.querySelector('button[type="submit"]');
-  button.disabled = true;
-  button.textContent = "प्रोडक्ट जुड़ रहा है...";
-
-  const newProduct = {
-    name: document.getElementById("pName").value.trim(),
-    price: document.getElementById("pPrice").value.trim(),
-    store: document.getElementById("pStore").value.trim(),
-    category: document.getElementById("pCategory").value,
-    image: document.getElementById("pImage").value.trim() || null,
-    link: document.getElementById("pLink").value.trim()
-  };
-
-  try {
-    const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/Products`,
-      {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": "application/json",
-          Prefer: "return=representation"
-        },
-        body: JSON.stringify(newProduct)
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(await response.text());
-    }
-
-    alert("प्रोडक्ट सफलतापूर्वक जुड़ गया!");
-    addForm.reset();
-    await loadProducts();
-
-  } catch (error) {
-    alert("प्रोडक्ट नहीं जुड़ा: " + error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "प्रोडक्ट जोड़ें";
-  }
-});
