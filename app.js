@@ -1,6 +1,5 @@
 // =====================================
 // SHOPPING DOST - SUPABASE + NEW FEATURES
-// पुरानी सुविधाएँ सुरक्षित + नए फीचर्स
 // =====================================
 
 const SUPABASE_URL = "https://ljogrriqoxvxmvcaffza.supabase.co";
@@ -167,9 +166,7 @@ loginForm.addEventListener("submit", async event => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(
-        data.msg || data.message || "ईमेल या पासवर्ड सही नहीं है।"
-      );
+      throw new Error(data.msg || data.message || "ईमेल या पासवर्ड सही नहीं है।");
     }
 
     sessionStorage.setItem("access_token", data.access_token);
@@ -177,6 +174,7 @@ loginForm.addEventListener("submit", async event => {
 
     loginPassword.value = "";
     showAdmin(true);
+    renderProducts();
   } catch (error) {
     loginMessage.textContent = "लॉगिन नहीं हुआ: " + error.message;
   }
@@ -187,6 +185,7 @@ logoutBtn.addEventListener("click", () => {
   sessionStorage.removeItem("refresh_token");
   addForm.reset();
   showAdmin(false);
+  renderProducts();
   loginMessage.textContent = "आप लॉगआउट हो गए हैं।";
 });
 
@@ -280,7 +279,6 @@ function updateAdminCategoryOptions() {
   if (!collectionSelect) {
     collectionSelect = document.createElement("select");
     collectionSelect.id = "pCollection";
-    collectionSelect.innerHTML = `<option value="">कोई अतिरिक्त फ़िल्टर नहीं</option>`;
 
     const imageInput = document.getElementById("pImage");
     imageInput?.insertAdjacentElement("beforebegin", collectionSelect);
@@ -311,8 +309,7 @@ async function loadProducts() {
     products = await response.json();
     renderProducts();
   } catch (error) {
-    grid.innerHTML =
-      '<p class="empty">प्रोडक्ट लोड करने में समस्या हुई।</p>';
+    grid.innerHTML = '<p class="empty">प्रोडक्ट लोड करने में समस्या हुई।</p>';
     console.error(error);
   }
 }
@@ -327,7 +324,6 @@ function matchesCategory(product, selected) {
   const aliases = CATEGORY_ALIASES[selected] || [selected];
   return aliases.includes(String(product.category || ""));
 }
-
 // =====================================
 // PRODUCT DISPLAY
 // =====================================
@@ -413,7 +409,7 @@ function renderProducts() {
 }
 
 // =====================================
-// LIKE / SHARE / CART / DELETE
+// LIKE / SHARE / CART BUTTON ACTIONS
 // =====================================
 
 grid.addEventListener("click", async event => {
@@ -426,6 +422,7 @@ grid.addEventListener("click", async event => {
 
   if (!product) return;
 
+  // LIKE
   if (action === "like") {
     let likes = getLikes();
 
@@ -437,6 +434,7 @@ grid.addEventListener("click", async event => {
     renderProducts();
   }
 
+  // ADD TO CART
   if (action === "cart") {
     let cart = getCart();
 
@@ -457,19 +455,18 @@ grid.addEventListener("click", async event => {
     renderCart();
   }
 
+  // SHARE PRODUCT
   if (action === "share") {
     const shareURL = new URL(location.href);
     shareURL.searchParams.set("product", id);
 
-    const shareData = {
-      title: product.name,
-      text: `${product.name} - ${product.price || ""}`,
-      url: shareURL.href
-    };
-
     try {
       if (navigator.share) {
-        await navigator.share(shareData);
+        await navigator.share({
+          title: product.name,
+          text: `${product.name} - ${product.price || ""}`,
+          url: shareURL.href
+        });
       } else {
         await navigator.clipboard.writeText(shareURL.href);
         alert("प्रोडक्ट लिंक कॉपी हो गया!");
@@ -481,6 +478,7 @@ grid.addEventListener("click", async event => {
     }
   }
 
+  // DELETE PRODUCT - ADMIN ONLY
   if (action === "delete") {
     if (!sessionStorage.getItem("access_token")) {
       alert("सिर्फ Admin प्रोडक्ट डिलीट कर सकता है।");
@@ -495,6 +493,143 @@ grid.addEventListener("click", async event => {
   }
 });
 
+// =====================================
+// CART PANEL
+// =====================================
+
+function createCartPanel() {
+  if (document.getElementById("cartPanel")) return;
+
+  const panel = document.createElement("section");
+  panel.id = "cartPanel";
+  panel.className = "cart-panel";
+
+  panel.innerHTML = `
+    <div class="cart-heading">
+      <h2>🛒 आपका Cart</h2>
+      <button id="closeCart" type="button">✕</button>
+    </div>
+    <div id="cartItems"></div>
+  `;
+
+  document.body.appendChild(panel);
+
+  const header = document.querySelector(".top");
+
+  const cartButton = document.createElement("button");
+  cartButton.id = "openCart";
+  cartButton.className = "install";
+  cartButton.type = "button";
+  cartButton.innerHTML = '🛒 Cart (<span id="cartCount">0</span>)';
+
+  header.appendChild(cartButton);
+
+  cartButton.addEventListener("click", () => {
+    panel.classList.add("cart-open");
+    renderCart();
+  });
+
+  document.getElementById("closeCart").addEventListener("click", () => {
+    panel.classList.remove("cart-open");
+  });
+
+  panel.addEventListener("click", event => {
+    const removeButton = event.target.closest("[data-remove-cart]");
+    if (!removeButton) return;
+
+    const id = removeButton.dataset.removeCart;
+
+    saveCart(
+      getCart().filter(item => String(item.id) !== id)
+    );
+
+    renderCart();
+    renderProducts();
+  });
+}
+
+function updateCartCount() {
+  const countElement = document.getElementById("cartCount");
+
+  if (countElement) {
+    countElement.textContent = getCart().length;
+  }
+}
+
+function renderCart() {
+  const container = document.getElementById("cartItems");
+  if (!container) return;
+
+  const cart = getCart();
+
+  if (!cart.length) {
+    container.innerHTML =
+      '<p class="empty">आपका Cart खाली है।</p>';
+    return;
+  }
+
+  container.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div>
+        <strong>${safe(item.name)}</strong>
+        <p>${safe(item.price || "")}</p>
+      </div>
+
+      <button type="button"
+        data-remove-cart="${safe(item.id)}">हटाएँ</button>
+
+      ${safeURL(item.link)
+        ? `<a class="primary"
+             href="${safe(safeURL(item.link))}"
+             target="_blank"
+             rel="noopener noreferrer">Buy Now</a>`
+        : ""}
+    </div>
+  `).join("");
+}
+
+// =====================================
+// SHARE WEBSITE
+// =====================================
+
+function createWebsiteShare() {
+  const header = document.querySelector(".top");
+
+  if (!header || document.getElementById("shareWebsite")) return;
+
+  const button = document.createElement("button");
+  button.id = "shareWebsite";
+  button.className = "install";
+  button.type = "button";
+  button.textContent = "🔗 Share Website";
+
+  header.appendChild(button);
+
+  button.addEventListener("click", async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "Shopping Dost",
+          text: "Smart Shopping, One Place!",
+          url: location.origin + location.pathname
+        });
+      } else {
+        await navigator.clipboard.writeText(location.href);
+        alert("वेबसाइट लिंक कॉपी हो गया!");
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        alert("शेयर नहीं हो पाया।");
+      }
+    }
+  });
+}
+
+// =====================================
+// SEARCH
+// =====================================
+
+searchInput.addEventListener("input", renderProducts);
 // =====================================
 // ADMIN DELETE PRODUCT
 // =====================================
@@ -536,134 +671,14 @@ async function deleteProduct(id) {
 
     alert("प्रोडक्ट डिलीट हो गया!");
     await loadProducts();
+
   } catch (error) {
     alert("समस्या: " + error.message);
   }
 }
 
 // =====================================
-// CART DISPLAY
-// =====================================
-
-function createCartPanel() {
-  if (document.getElementById("cartPanel")) return;
-
-  const panel = document.createElement("section");
-  panel.id = "cartPanel";
-  panel.className = "cart-panel";
-  panel.innerHTML = `
-    <div class="cart-heading">
-      <h2>🛒 आपका Cart</h2>
-      <button id="closeCart" type="button">✕</button>
-    </div>
-    <div id="cartItems"></div>
-  `;
-
-  document.body.appendChild(panel);
-
-  const header = document.querySelector(".top");
-  const cartButton = document.createElement("button");
-  cartButton.id = "openCart";
-  cartButton.className = "install";
-  cartButton.type = "button";
-  cartButton.innerHTML = '🛒 Cart (<span id="cartCount">0</span>)';
-  header.appendChild(cartButton);
-
-  cartButton.addEventListener("click", () => {
-    panel.classList.add("cart-open");
-    renderCart();
-  });
-
-  document.getElementById("closeCart").addEventListener("click", () => {
-    panel.classList.remove("cart-open");
-  });
-
-  panel.addEventListener("click", event => {
-    const removeButton = event.target.closest("[data-remove-cart]");
-    if (!removeButton) return;
-
-    const id = removeButton.dataset.removeCart;
-    saveCart(getCart().filter(item => String(item.id) !== id));
-    renderCart();
-    renderProducts();
-  });
-}
-
-function updateCartCount() {
-  const countElement = document.getElementById("cartCount");
-  if (countElement) countElement.textContent = getCart().length;
-}
-
-function renderCart() {
-  const container = document.getElementById("cartItems");
-  if (!container) return;
-
-  const cart = getCart();
-
-  if (!cart.length) {
-    container.innerHTML = '<p class="empty">आपका Cart खाली है।</p>';
-    return;
-  }
-
-  container.innerHTML = cart.map(item => `
-    <div class="cart-item">
-      <div>
-        <strong>${safe(item.name)}</strong>
-        <p>${safe(item.price || "")}</p>
-      </div>
-      <button data-remove-cart="${safe(item.id)}">हटाएँ</button>
-      ${safeURL(item.link)
-        ? `<a class="primary" href="${safe(safeURL(item.link))}"
-             target="_blank" rel="noopener noreferrer">Buy Now</a>`
-        : ""}
-    </div>
-  `).join("");
-}
-
-// =====================================
-// WEBSITE SHARE
-// =====================================
-
-function createWebsiteShare() {
-  const header = document.querySelector(".top");
-  if (document.getElementById("shareWebsite")) return;
-
-  const button = document.createElement("button");
-  button.id = "shareWebsite";
-  button.className = "install";
-  button.type = "button";
-  button.textContent = "🔗 Share Website";
-
-  header.appendChild(button);
-
-  button.addEventListener("click", async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: "Shopping Dost",
-          text: "Smart Shopping, One Place!",
-          url: location.origin + location.pathname
-        });
-      } else {
-        await navigator.clipboard.writeText(location.href);
-        alert("वेबसाइट लिंक कॉपी हो गया!");
-      }
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        alert("शेयर नहीं हो पाया।");
-      }
-    }
-  });
-}
-
-// =====================================
-// SEARCH
-// =====================================
-
-searchInput.addEventListener("input", renderProducts);
-
-// =====================================
-// ADD PRODUCT
+// ADD PRODUCT - SUPABASE
 // =====================================
 
 addForm.addEventListener("submit", async event => {
@@ -715,4 +730,71 @@ addForm.addEventListener("submit", async event => {
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Er
+      throw new Error(error.message || "प्रोडक्ट सेव नहीं हुआ।");
+    }
+
+    alert("नया प्रोडक्ट सफलतापूर्वक जुड़ गया!");
+    addForm.reset();
+    await loadProducts();
+
+  } catch (error) {
+    alert("समस्या: " + error.message);
+  }
+});
+
+// =====================================
+// INSTALL BUTTON
+// =====================================
+
+const installButton = document.getElementById("installBtn");
+
+if (installButton) {
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+
+  installButton.addEventListener("click", async () => {
+    if (!installPrompt) {
+      alert("Install विकल्प अभी उपलब्ध नहीं है।");
+      return;
+    }
+
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+  });
+}
+
+// =====================================
+// START WEBSITE
+// =====================================
+
+async function startWebsite() {
+  createCategoryRows();
+  createCartPanel();
+  createWebsiteShare();
+
+  updateCartCount();
+  renderCart();
+
+  const loggedIn = await refreshSession();
+  showAdmin(loggedIn);
+
+  await loadCategories();
+  await loadProducts();
+}
+
+startWebsite();
+
+// =====================================
+// SERVICE WORKER
+// =====================================
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("Service Worker:", error));
+  });
+}
