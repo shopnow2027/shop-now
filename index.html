@@ -1,157 +1,107 @@
-<!doctype html>
-<html lang="hi">
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#171513">
-  <meta name="description" content="Shop Now - Smart Shopping, One Place">
   <title>Shop Now | Smart Shopping</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="description" content="Discover stylish products at Shop Now.">
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
 
-<header class="top">
-  <a class="brand" href="#">
-    <span class="brand-icon">🛍️</span>
-    <span>Shop <b>Now</b><small>Smart Shopping, One Place</small></span>
-  </a>
-  <div class="header-actions">
-    <button class="install" id="openCart" type="button">
-      🛒 Cart (<span id="cartCount">0</span>)
-    </button>
-    <button class="install" id="shareWebsite" type="button">🔗 Share</button>
-    <button class="install" id="installBtn" type="button" hidden>Install App</button>
-  </div>
-</header>
+  <header class="top">
+    <h1>🛍️ Shop Now</h1>
+    <div class="header-actions">
+      <button id="openCart">🛒 Cart</button>
+      <button id="installBtn">Install App</button>
+      <button id="shareWebsite">Share</button>
+    </div>
+  </header>
 
-<main>
   <section class="hero">
-    <div class="hero-content">
-      <p class="eyebrow">WELCOME TO SHOP NOW</p>
-      <h1>Shop More.<br><em>Save More.</em></h1>
-      <p>आपकी पसंद के शानदार प्रोडक्ट और बेहतरीन डील्स, सब एक ही जगह।</p>
-      <a href="#products" class="primary hero-button">Start Shopping →</a>
-    </div>
-    <div class="hero-art">
-      <div class="shopping-circle">🛍️</div>
-      <span class="floating-bag">👜</span>
-      <span class="floating-gift">🎁</span>
-      <div class="hero-tag">BEST DEALS<br>BEST PRODUCTS</div>
-    </div>
+    <h2>Smart Shopping, One Place</h2>
+    <p>Discover your favourite products at amazing prices.</p>
+    <button onclick="document.getElementById('productGrid').scrollIntoView({behavior:'smooth'})">
+      Explore Products
+    </button>
   </section>
 
-  <section class="search-area">
-    <label class="search">
-      <span>⌕</span>
-      <input id="search" type="search" placeholder="आप क्या खरीदना चाहते हैं?">
-    </label>
-  </section>
+  <input type="search" id="searchInput" placeholder="Search your favourite products...">
 
-  <section class="category-section">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">EXPLORE COLLECTIONS</p>
-        <h2>Shop By Category</h2>
-      </div>
-    </div>
-    <nav class="filters" id="categoryFilters" aria-label="Categories">
-      <button class="chip active" data-category="सभी">✨ All</button>
-      <button class="chip" data-category="Women Wear">👗 Women Wear</button>
-      <button class="chip" data-category="Men's Wear">👔 Men's Wear</button>
-      <button class="chip" data-category="Luxury">💎 Luxury</button>
-      <button class="chip" data-category="Kids Wear">🧸 Kids</button>
-      <button class="chip" data-category="Home">🏠 Home</button>
-      <button class="chip" data-category="Beauty">💄 Beauty</button>
-      <button class="chip" data-category="Jewellery">💍 Jewellery</button>
-      <button class="chip" data-category="Accessories">👜 Accessories</button>
-      <button class="chip" data-category="Men's Shoes">👟 Men's Shoes</button>
-      <button class="chip" data-category="Women's Shoes">👠 Women's Shoes</button>
-    </nav>
-  </section>
+  <h2 class="section-title">Shop by Category</h2>
 
-  <section class="deal-banner">
-    <div>
-      <p class="eyebrow">EXCLUSIVE SHOPPING OFFERS</p>
-      <h2>Trending Deals ✨</h2>
-      <p>आपके लिए चुने गए शानदार प्रोडक्ट और ऑफर्स।</p>
-      <a href="#products" class="primary">Explore Deals →</a>
-    </div>
-    <span class="deal-icon">🎁</span>
-  </section>
-
-  <section class="section-head">
-    <div>
-      <p class="eyebrow">OUR BEST COLLECTION</p>
-      <h2>Popular Products ⭐</h2>
-      <p>आपके लिए चुने गए पसंदीदा प्रोडक्ट।</p>
-    </div>
-    <span id="count" class="count">0 Products</span>
-  </section>
-
-  <section id="products" class="products" aria-live="polite">
-    <p class="empty">प्रोडक्ट लोड हो रहे हैं...</p>
-  </section>
-
-  <section class="notice">
-    <p class="eyebrow">WHY SHOP NOW?</p>
-    <h2>Smart Shopping, One Place ❤️</h2>
-    <p>अलग-अलग स्टोर्स के पसंदीदा प्रोडक्ट एक ही जगह खोजें। खरीदारी संबंधित स्टोर पर होगी। कुछ लिंक Affiliate हैं, जिनसे योग्य खरीद पर हमें कमीशन मिल सकता है।</p>
-  </section>
-
-  <details class="admin">
-    <summary>🔐 Admin Login / प्रोडक्ट मैनेज करें</summary>
-
-    <form id="loginForm">
-      <input id="loginEmail" type="email" required placeholder="Admin Email" autocomplete="username">
-      <input id="loginPassword" type="password" required placeholder="Password" autocomplete="current-password">
-      <button class="primary" type="submit">Login</button>
-    </form>
-
-    <p id="loginMessage" class="small"></p>
-    <button id="logoutBtn" type="button" hidden>Logout</button>
-
-    <div id="adminPanel" hidden>
-      <h3 id="adminFormTitle">नया प्रोडक्ट जोड़ें</h3>
-      <form id="addForm">
-        <input id="pName" type="text" required placeholder="प्रोडक्ट का नाम">
-        <input id="pPrice" type="text" placeholder="कीमत, जैसे ₹499">
-        <input id="pStore" type="text" required placeholder="स्टोर, जैसे Amazon">
-        <select id="pCategory" required>
-          <option value="Women Wear">Women Wear</option>
-          <option value="Men's Wear">Men's Wear</option>
-          <option value="Luxury">Luxury</option>
-          <option value="Kids Wear">Kids Wear</option>
-          <option value="Home">Home</option>
-          <option value="Beauty">Beauty</option>
-          <option value="Jewellery">Jewellery</option>
-          <option value="Accessories">Accessories</option>
-          <option value="Men's Shoes">Men's Shoes</option>
-          <option value="Women's Shoes">Women's Shoes</option>
-        </select>
-        <input id="pImage" type="url" placeholder="फोटो का HTTPS लिंक">
-        <input id="pLink" type="url" required placeholder="Affiliate Product Link">
-        <button class="primary" id="saveProductBtn" type="submit">Add Product</button>
-        <button id="cancelEditBtn" type="button" hidden>Cancel Edit</button>
-      </form>
-      <p class="small">Affiliate लिंक से खरीदारी संबंधित स्टोर पर होगी।</p>
-    </div>
-  </details>
-</main>
-
-<section id="cartPanel" class="cart-panel" aria-label="Shopping cart">
-  <div class="cart-heading">
-    <h2>🛒 आपका Cart</h2>
-    <button id="closeCart" type="button">✕</button>
+  <!-- ONLY OUR SELECTED 10 CATEGORIES -->
+  <div class="filters" id="categoryFilters">
+    <button class="chip active" data-category="सभी">All</button>
+    <button class="chip" data-category="Women Wear">Women Wear</button>
+    <button class="chip" data-category="Men's Wear">Men's Wear</button>
+    <button class="chip" data-category="Luxury">Luxury</button>
+    <button class="chip" data-category="Kids Wear">Kids Wear</button>
+    <button class="chip" data-category="Home">Home</button>
+    <button class="chip" data-category="Beauty">Beauty</button>
+    <button class="chip" data-category="Jewellery">Jewellery</button>
+    <button class="chip" data-category="Accessories">Accessories</button>
+    <button class="chip" data-category="Men's Shoes">Men's Shoes</button>
+    <button class="chip" data-category="Women's Shoes">Women's Shoes</button>
   </div>
-  <div id="cartItems"></div>
-</section>
 
-<footer>
-  © <span id="year"></span> Shop Now · <a href="privacy.html">Privacy</a>
-</footer>
+  <h2 id="productsTitle" class="section-title">All Products</h2>
 
-<script src="app.js"></script>
+  <main class="products" id="productGrid"></main>
+
+  <!-- CART -->
+  <section class="cart-panel" id="cartPanel" hidden>
+    <h2>🛒 Your Cart</h2>
+    <div id="cartItems"></div>
+    <p id="cartTotal"></p>
+    <button id="closeCart">Continue Shopping</button>
+  </section>
+
+  <!-- ADMIN LOGIN -->
+  <section class="admin-panel" id="adminLogin">
+    <h2>Admin Login</h2>
+    <input type="email" id="adminEmail" placeholder="Admin Email">
+    <input type="password" id="adminPassword" placeholder="Password">
+    <button id="loginBtn">Login</button>
+    <p id="loginMessage"></p>
+  </section>
+
+  <!-- ADMIN PRODUCT PANEL -->
+  <section class="admin-panel" id="adminPanel" hidden>
+    <h2>Admin Dashboard</h2>
+
+    <input type="text" id="productName" placeholder="Product Name">
+    <input type="text" id="productPrice" placeholder="Product Price">
+    <input type="text" id="productStore" placeholder="Store Name">
+
+    <select id="productCategory">
+      <option value="Women Wear">Women Wear</option>
+      <option value="Men's Wear">Men's Wear</option>
+      <option value="Luxury">Luxury</option>
+      <option value="Kids Wear">Kids Wear</option>
+      <option value="Home">Home</option>
+      <option value="Beauty">Beauty</option>
+      <option value="Jewellery">Jewellery</option>
+      <option value="Accessories">Accessories</option>
+      <option value="Men's Shoes">Men's Shoes</option>
+      <option value="Women's Shoes">Women's Shoes</option>
+    </select>
+
+    <input type="url" id="productImage" placeholder="Direct Image URL">
+    <input type="url" id="productLink" placeholder="Affiliate Product Link">
+
+    <button id="saveProduct">Save Product</button>
+    <button id="logoutBtn">Logout</button>
+    <p id="adminMessage"></p>
+  </section>
+
+  <footer>
+    <p>© 2026 Shop Now | Smart Shopping, One Place</p>
+    <p>Shopping will take place on the respective store. Some links may be affiliate links.</p>
+  </footer>
+
+  <script src="app.js"></script>
 </body>
 </html>
